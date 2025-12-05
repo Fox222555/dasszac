@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🎂 День Рождения 14 лет! 🎂</title>
+    <script src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            overflow: hidden;
+            touch-action: manipulation;
+        }
+
+        #root {
+            width: 100%;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .app {
+            display: flex;
+            flex-direction: column;
+            height: 100vh;
+            width: 100%;
+            position: relative;
+            background: rgba(10, 10, 20, 0.9);
+        }
+
+        /* Шапка с прогрессом */
+        .header {
+            padding: 15px 20px;
+            background: linear-gradient(90deg, #0f3460, #1a1a2e);
+            border-bottom: 3px solid #FFD700;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 100;
+        }
+
+        .title {
+            font-size: 1.4rem;
+            font-weight: bold;
+            color: #FFD700;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .stats {
+            display: flex;
+            gap: 25px;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat-label {
+            font-size: 0.8rem;
+            color: #4ecdc4;
+            margin-bottom: 4px;
+        }
+
+        .stat-value {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: white;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .boost-level {
+            color: #FFD700;
+        }
+
+        /* Основная область с фото */
+        .photo-section {
+            flex: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .photo-frame {
+            width: 100%;
+            height: 100%;
+            max-width: 1000px;
+            max-height: 600px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            background: rgba(0, 0, 0, 0.3);
+            border: 4px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .current-photo {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+            transition: all 0.8s ease;
+            cursor: pointer;
+        }
+
+        /* Анимации для фото */
+        @keyframes gentleFloat {
+            0%, 100% {
+                transform: translateY(0px) rotate(0deg);
+            }
+            25% {
+                transform: translateY(-15px) rotate(-1deg);
+            }
+            50% {
+                transform: translateY(-25px) rotate(0deg);
+            }
+            75% {
+                transform: translateY(-15px) rotate(1deg);
+            }
+        }
+
+        @keyframes gentleBounce {
+            0%, 100% {
+                transform: translateX(0);
+            }
+            33% {
+                transform: translateX(-15px);
+            }
+            66% {
+                transform: translateX(15px);
+            }
+        }
+
+        .animate {
+            animation: gentleFloat 8s infinite ease-in-out;
+        }
+
+        .animate-strong {
+            animation: gentleFloat 6s infinite ease-in-out, gentleBounce 4s infinite;
+        }
+
+        .animate-stronger {
+            animation: gentleFloat 4s infinite ease-in-out, gentleBounce 3s infinite;
+        }
+
+        .animate-max {
+            animation: gentleFloat 2s infinite ease-in-out, gentleBounce 2s infinite;
+        }
+
+        /* Прогресс бар */
+        .progress-container {
+            position: absolute;
+            bottom: 20px;
+            left: 20px;
+            right: 20px;
+            background: rgba(0, 0, 0, 0.5);
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, #4ecdc4, #FFD700);
+            border-radius: 6px;
+            transition: width 0.5s ease;
+            position: relative;
+        }
+
+        .progress-text {
+            position: absolute;
+            right: 10px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 0.7rem;
+            color: white;
+            font-weight: bold;
+            text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        /* Индикатор новой фото */
+        .new-photo-indicator {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(45deg, #FFD700, #FF8C00);
+            color: #1a1a2e;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            animation: slideIn 0.5s ease;
+            z-index: 10;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%) scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        /* КВАДРАТНАЯ кнопка для кликов (теперь внизу) */
+        .click-square-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .click-square {
+            width: 100px;
+            height: 100px;
+            background: transparent;
+            border: none;
+            border-radius: 15px;
+            cursor: pointer;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.2s ease;
+            overflow: hidden;
+            box-shadow: 0 10px 25px rgba(255, 215, 0, 0.4);
+            border: 3px solid rgba(255, 215, 0, 0.5);
+        }
+
+        .click-square:hover {
+            transform: scale(1.05);
+            box-shadow: 0 15px 35px rgba(255, 215, 0, 0.6);
+        }
+
+        .click-square:active {
+            transform: scale(0.95);
+        }
+
+        .square-image {
+            width: 80%;
+            height: 80%;
+            object-fit: contain;
+            filter: drop-shadow(0 0 15px rgba(255, 215, 0, 0.8));
+            animation: pulseSquare 2s infinite;
+        }
+
+        @keyframes pulseSquare {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .click-label {
+            text-align: center;
+            font-size: 0.9rem;
+            color: #FFD700;
+            font-weight: bold;
+            margin-top: 10px;
+        }
+
+        /* Кнопки внизу */
+        .controls-section {
+            padding: 20px;
+            background: linear-gradient(180deg, #1a1a2e, #0f3460);
+            border-top: 3px solid #FFD700;
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 20px;
+            min-height: 180px;
+        }
+
+        .boost-btn, .skip-btn {
+            background: linear-gradient(135deg, #4ecdc4 0%, #44a08d 100%);
+            border: none;
+            border-radius: 12px;
+            padding: 15px 10px;
+            color: white;
+            font-size: 0.9rem;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            transition: all 0.2s ease;
+            box-shadow: 0 5px 15px rgba(78, 205, 196, 0.3);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .skip-btn {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ff4757 100%);
+            box-shadow: 0 5px 15px rgba(255, 107, 107, 0.3);
+            opacity: 0;
+            animation: fadeInSkip 2s ease 1s forwards;
+        }
+
+        @keyframes fadeInSkip {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .boost-btn:hover:not(:disabled), .skip-btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 20px rgba(78, 205, 196, 0.5);
+        }
+
+        .skip-btn:hover:not(:disabled) {
+            box-shadow: 0 10px 20px rgba(255, 107, 107, 0.5);
+        }
+
+        .boost-btn:disabled, .skip-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        .btn-emoji {
+            font-size: 1.8rem;
+        }
+
+        .btn-text {
+            font-size: 0.85rem;
+            font-weight: bold;
+            text-align: center;
+        }
+
+        .btn-subtext {
+            font-size: 0.7rem;
+            opacity: 0.9;
+            text-align: center;
+            color: rgba(255, 255, 255, 0.7);
+            font-style: italic;
+        }
+
+        .boost-cost {
+            font-size: 0.75rem;
+            color: #FFD700;
+            font-weight: bold;
+            margin-top: 2px;
+        }
+
+        .skip-cost {
+            font-size: 0.7rem;
+            color: #FFD700;
+            font-weight: bold;
+            margin-top: 2px;
+        }
+
+        /* Летающие эффекты при клике */
+        .click-effect {
+            position: absolute;
+            pointer-events: none;
+            z-index: 1000;
+            opacity: 0.8;
+            animation: floatEffect 1s forwards ease-out;
+        }
+
+        @keyframes floatEffect {
+            0% {
+                transform: translate(0, 0) rotate(0deg) scale(1);
+                opacity: 0.8;
+            }
+            100% {
+                transform: translate(var(--tx), -150px) rotate(var(--r)) scale(0);
+                opacity: 0;
+            }
+        }
+
+        /* Галерея внизу */
+        .gallery-container {
+            position: absolute;
+            bottom: 200px;
+            left: 20px;
+            right: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            z-index: 50;
+        }
+
+        .gallery-dot {
+            width: 14px;
+            height: 14px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .gallery-dot:hover {
+            transform: scale(1.5);
+            background: #4ecdc4;
+        }
+
+        .gallery-dot.unlocked {
+            background: #4ecdc4;
+        }
+
+        .gallery-dot.unlocked:hover {
+            background: #FFD700;
+        }
+
+        .gallery-dot.active {
+            background: #FFD700;
+            transform: scale(1.8);
+            box-shadow: 0 0 15px #FFD700;
+        }
+
+        .gallery-dot.unlocked.active {
+            background: #FFD700;
+            box-shadow: 0 0 20px #FFD700;
+        }
+
+        .gallery-dot::after {
+            content: attr(data-number);
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 2px 6px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            opacity: 0;
+            transition: opacity 0.3s;
+            white-space: nowrap;
+        }
+
+        .gallery-dot:hover::after {
+            opacity: 1;
+        }
+
+        /* Забавные уведомления */
+        .notifications-container {
+            position: fixed;
+            top: 100px;
+            right: 20px;
+            width: 250px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            z-index: 1000;
+            pointer-events: none;
+        }
+
+        .notification {
+            background: linear-gradient(135deg, rgba(255, 107, 107, 0.9), rgba(78, 205, 196, 0.9));
+            color: white;
+            padding: 12px 15px;
+            border-radius: 15px;
+            font-size: 0.9rem;
+            font-weight: bold;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+            animation: notificationSlideIn 0.5s ease, notificationFadeOut 0.5s ease 2.5s forwards;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            transform-origin: top right;
+        }
+
+        @keyframes notificationSlideIn {
+            from {
+                transform: translateX(100%) scale(0.8);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0) scale(1);
+                opacity: 1;
+            }
+        }
+
+        @keyframes notificationFadeOut {
+            from {
+                opacity: 1;
+                transform: translateX(0) scale(1);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(100%) scale(0.8);
+            }
+        }
+
+        /* Адаптивность */
+        @media (max-width: 768px) {
+            .header {
+                padding: 10px 15px;
+            }
+            
+            .title {
+                font-size: 1.1rem;
+            }
+            
+            .stats {
+                gap: 15px;
+            }
+            
+            .stat-value {
+                font-size: 1.2rem;
+            }
+            
+            .photo-section {
+                padding: 15px;
+            }
+            
+            .photo-frame {
+                max-height: 450px;
+            }
+            
+            .controls-section {
+                padding: 15px;
+                gap: 15px;
+                min-height: 160px;
+                grid-template-columns: 1fr 1fr 1fr;
+            }
+            
+            .click-square {
+                width: 80px;
+                height: 80px;
+            }
+            
+            .gallery-container {
+                bottom: 180px;
+            }
+            
+            .notifications-container {
+                top: 80px;
+                right: 10px;
+                width: 200px;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .controls-section {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .click-square-container {
+                grid-column: span 2;
+                order: -1;
+                margin-bottom: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .photo-frame {
+                max-height: 350px;
+            }
+            
+            .controls-section {
+                min-height: 150px;
+                padding: 12px;
+                gap: 12px;
+            }
+            
+            .click-square {
+                width: 70px;
+                height: 70px;
+            }
+            
+            .gallery-container {
+                bottom: 170px;
+            }
+            
+            .notifications-container {
+                top: 70px;
+                right: 10px;
+                width: 180px;
+            }
+            
+            .notification {
+                font-size: 0.8rem;
+                padding: 10px 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useRef } = React;
+
+        function App() {
+            // Состояния игры
+            const [clicks, setClicks] = useState(0);
+            const [clicksPerClick, setClicksPerClick] = useState(1);
+            const [boostLevel, setBoostLevel] = useState(0);
+            const [boostCost, setBoostCost] = useState(50);
+            const [skipCost, setSkipCost] = useState(20);
+
+            // Состояния для фотографий
+            const [currentPhotoIndex, setCurrentPhotoIndex] = useState(0);
+            const [unlockedPhotos, setUnlockedPhotos] = useState(1);
+            const [showNewPhoto, setShowNewPhoto] = useState(false);
+            const [animationClass, setAnimationClass] = useState('animate');
+
+            // Массив для забавных уведомлений
+            const [notifications, setNotifications] = useState([]);
+
+            // Реф для контейнера эффектов
+            const effectsContainerRef = useRef(null);
+
+            // Массив фотографий дня рождения (1-22)
+            const birthdayPhotos = Array.from({length: 22}, (_, i) => `foto/${i + 1}.jpg`);
+            
+            // Массив кнопок (квадратных изображений)
+            const buttonImages = [
+                'knopka/beer 2.png',
+                'knopka/champagne 4.png',
+                'knopka/cocktail 2.png',
+                'knopka/homak.jpg',
+                'knopka/tequila 2.png',
+                'knopka/whiskey 2.png',
+                'knopka/wine 2.png'
+            ];
+            
+            // Забавные сообщения для уведомлений
+            const funMessages = [
+                "Молодец, на тебе бухла! 🍻",
+                "Кликай быстрее! 💨",
+                "Ещё чуть-чуть! ⚡",
+                "Фото почти твоё! 📸",
+                "Ты машина кликов! 🤖",
+                "Не останавливайся! 🚀",
+                "Супер кликер! 💥",
+                "Буст уже близко! 🔥",
+                "Фото твоего брата ждёт! 👦",
+                "Давай, быстрее! ⏩",
+                "Ты лучший кликер! 🏆",
+                "Ещё один буст! ✨",
+                "Невероятная скорость! 🌪️",
+                "Ты просто монстр! 👾",
+                "Так держать! 👍",
+                "Ещё немного! 📈",
+                "Супер мощь! 💪",
+                "Фото твоё! 🎉",
+                "День Рождения рулит! 🎂",
+                "14 лет - это круто! 🥳"
+            ];
+            
+            // Текущая кнопка (меняется каждый буст)
+            const currentButtonIndex = boostLevel % buttonImages.length;
+            
+            // Разблокированные фотографии
+            const unlockedPhotosArray = birthdayPhotos.slice(0, unlockedPhotos);
+            
+            // Прогресс до следующего буста
+            const progressToNextBoost = Math.min((clicks / boostCost) * 100, 100);
+            
+            // Функция для добавления уведомления
+            const addNotification = (message) => {
+                const id = Date.now();
+                setNotifications(prev => [...prev, { id, message }]);
+                
+                setTimeout(() => {
+                    setNotifications(prev => prev.filter(notif => notif.id !== id));
+                }, 3000);
+            };
+            
+            // Обновление анимации в зависимости от уровня буста
+            useEffect(() => {
+                if (boostLevel >= 10) {
+                    setAnimationClass('animate-max');
+                } else if (boostLevel >= 6) {
+                    setAnimationClass('animate-stronger');
+                } else if (boostLevel >= 3) {
+                    setAnimationClass('animate-strong');
+                } else {
+                    setAnimationClass('animate');
+                }
+            }, [boostLevel]);
+            
+            // Создание летающих эффектов при клике
+            const createClickEffects = (event) => {
+                if (!effectsContainerRef.current) return;
+                
+                const buttonRect = event.currentTarget.getBoundingClientRect();
+                const centerX = buttonRect.left + buttonRect.width / 2;
+                const centerY = buttonRect.top + buttonRect.height / 2;
+                
+                for (let i = 0; i < Math.min(clicksPerClick, 10); i++) {
+                    const effect = document.createElement('img');
+                    effect.src = buttonImages[currentButtonIndex];
+                    effect.className = 'click-effect';
+                    effect.style.width = '40px';
+                    effect.style.height = '40px';
+                    effect.style.left = `${centerX - 20}px`;
+                    effect.style.top = `${centerY - 20}px`;
+                    
+                    const tx = (Math.random() - 0.5) * 200;
+                    const ty = -150 - Math.random() * 100;
+                    const r = (Math.random() - 0.5) * 360;
+                    
+                    effect.style.setProperty('--tx', `${tx}px`);
+                    effect.style.setProperty('--ty', `${ty}px`);
+                    effect.style.setProperty('--r', `${r}deg`);
+                    
+                    effectsContainerRef.current.appendChild(effect);
+                    
+                    setTimeout(() => {
+                        if (effect.parentNode) {
+                            effect.parentNode.removeChild(effect);
+                        }
+                    }, 1000);
+                }
+            };
+            
+            // Обработчик клика
+            const handleClick = (event) => {
+                setClicks(prev => prev + clicksPerClick);
+                createClickEffects(event);
+                
+                if (Math.random() < 0.2 && clicks > 0) {
+                    const randomMessage = funMessages[Math.floor(Math.random() * funMessages.length)];
+                    addNotification(randomMessage);
+                }
+            };
+            
+            // Покупка буста
+            const buyBoost = () => {
+                if (clicks >= boostCost) {
+                    setClicks(prev => prev - boostCost);
+                    setClicksPerClick(prev => prev * 2);
+                    
+                    const newBoostLevel = boostLevel + 1;
+                    setBoostLevel(newBoostLevel);
+                    setBoostCost(prev => Math.floor(prev * 2.2));
+                    
+                    if (unlockedPhotos < birthdayPhotos.length) {
+                        const newUnlocked = unlockedPhotos + 1;
+                        setUnlockedPhotos(newUnlocked);
+                        setShowNewPhoto(true);
+                        setCurrentPhotoIndex(newUnlocked - 1);
+                        
+                        addNotification(`🎉 Новый буст! Сила: x${clicksPerClick * 2}`);
+                        
+                        setTimeout(() => {
+                            setShowNewPhoto(false);
+                        }, 3000);
+                    } else {
+                        addNotification("🎊 Все фото открыты! Продолжай кликать!");
+                    }
+                    
+                    const drinkMessages = [
+                        "Молодец, на тебе бухла! 🍺",
+                        "Выпил пивка, кликай дальше! 🍻",
+                        "Шампанское для чемпиона! 🥂",
+                        "Коктейль удачи! 🍹",
+                        "Хомак в помощь! 💪",
+                        "Текила для скорости! 🍸",
+                        "Виски для силы! 🥃",
+                        "Вино для вдохновения! 🍷"
+                    ];
+                    addNotification(drinkMessages[currentButtonIndex]);
+                    
+                    setSkipCost(prev => Math.floor(prev * 1.5));
+                }
+            };
+            
+            // Пропуск до следующей фотографии
+            const skipToNextPhoto = () => {
+                if (clicks >= skipCost) {
+                    setClicks(prev => prev - skipCost);
+                    
+                    if (unlockedPhotos < birthdayPhotos.length) {
+                        const newUnlocked = unlockedPhotos + 1;
+                        setUnlockedPhotos(newUnlocked);
+                        setCurrentPhotoIndex(newUnlocked - 1);
+                        
+                        addNotification(`🚀 Пропустил до фото ${newUnlocked}!`);
+                        addNotification("Ладно, не буду мучать 😉");
+                        
+                        setSkipCost(prev => Math.floor(prev * 1.8));
+                    }
+                }
+            };
+            
+            // Переключение на конкретную фотографию
+            const goToPhoto = (index) => {
+                if (index < unlockedPhotos) {
+                    setCurrentPhotoIndex(index);
+                    addNotification(`Фото ${index + 1} 👌`);
+                }
+            };
+            
+            // Ручное переключение фото
+            const nextPhoto = () => {
+                if (unlockedPhotosArray.length > 1) {
+                    setCurrentPhotoIndex(prev => (prev + 1) % unlockedPhotosArray.length);
+                }
+            };
+            
+            // Форматирование чисел
+            const formatNumber = (num) => {
+                if (num >= 1000000) {
+                    return (num / 1000000).toFixed(1) + 'M';
+                }
+                if (num >= 1000) {
+                    return (num / 1000).toFixed(1) + 'K';
+                }
+                return num.toString();
+            };
+            
+            // Предотвращение контекстного меню и обновления
+            useEffect(() => {
+                const preventContextMenu = (e) => e.preventDefault();
+                document.addEventListener('contextmenu', preventContextMenu);
+                
+                const preventRefresh = (e) => {
+                    if ((e.ctrlKey && (e.key === 'r' || e.key === 'R')) || e.key === 'F5') {
+                        e.preventDefault();
+                        addNotification("Обновление отключено! 🔒");
+                    }
+                };
+                document.addEventListener('keydown', preventRefresh);
+                
+                return () => {
+                    document.removeEventListener('contextmenu', preventContextMenu);
+                    document.removeEventListener('keydown', preventRefresh);
+                };
+            }, []);
+            
+            return (
+                <div className="app">
+                    {/* Шапка с прогрессом */}
+                    <div className="header">
+                        <div className="title">🎂 День Рождения 14 лет! 🎂</div>
+                        <div className="stats">
+                            <div className="stat">
+                                <div className="stat-label">КЛИКОВ</div>
+                                <div className="stat-value">{formatNumber(clicks)}</div>
+                            </div>
+                            <div className="stat">
+                                <div className="stat-label">СИЛА</div>
+                                <div className="stat-value">+{formatNumber(clicksPerClick)}</div>
+                            </div>
+                            <div className="stat">
+                                <div className="stat-label">УРОВЕНЬ</div>
+                                <div className="stat-value boost-level">{boostLevel}</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    {/* Основная область с фото */}
+                    <div className="photo-section">
+                        <div className="photo-frame">
+                            {unlockedPhotosArray[currentPhotoIndex] && (
+                                <img 
+                                    src={unlockedPhotosArray[currentPhotoIndex]} 
+                                    alt={`Фото ${currentPhotoIndex + 1}`}
+                                    className={`current-photo ${animationClass}`}
+                                    onClick={nextPhoto}
+                                    onError={(e) => {
+                                        e.target.src = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="400" height="300" viewBox="0 0 400 300"><rect width="400" height="300" fill="%231a1a2e"/><text x="200" y="150" text-anchor="middle" fill="%23FFD700" font-family="Arial" font-size="24">Фото ' + (currentPhotoIndex + 1) + '</text><text x="200" y="180" text-anchor="middle" fill="%234ecdc4" font-family="Arial" font-size="16">Кликай чтобы открыть!</text></svg>';
+                                    }}
+                                />
+                            )}
+                            
+                            {showNewPhoto && (
+                                <div className="new-photo-indicator">
+                                    🎉 НОВАЯ ФОТОГРАФИЯ ОТКРЫТА!
+                                </div>
+                            )}
+                            
+                            <div className="progress-container">
+                                <div 
+                                    className="progress-bar" 
+                                    style={{ width: `${progressToNextBoost}%` }}
+                                >
+                                    <div className="progress-text">
+                                        До следующего буста: {formatNumber(Math.max(0, boostCost - clicks))}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        {/* Галерея точек */}
+                        <div className="gallery-container">
+                            {birthdayPhotos.map((_, index) => (
+                                <div 
+                                    key={index}
+                                    className={`gallery-dot ${index < unlockedPhotos ? 'unlocked' : ''} ${index === currentPhotoIndex ? 'active' : ''}`}
+                                    data-number={index + 1}
+                                    onClick={(e) => {
+                                        e.stopPropagation();
+                                        goToPhoto(index);
+                                    }}
+                                />
+                            ))}
+                        </div>
+                    </div>
+                    
+                    {/* Нижняя панель с кнопками (3 колонки) */}
+                    <div className="controls-section">
+                        {/* Квадратная кнопка для кликов (первая колонка) */}
+                        <div className="click-square-container">
+                            <button className="click-square" onClick={handleClick}>
+                                {buttonImages[currentButtonIndex] && (
+                                    <img 
+                                        src={buttonImages[currentButtonIndex]} 
+                                        alt="Кликни!" 
+                                        className="square-image"
+                                    />
+                                )}
+                            </button>
+                            <div className="click-label">КЛИКАЙ СЮДА!</div>
+                        </div>
+                        
+                        {/* Кнопка буста (вторая колонка) */}
+                        <button 
+                            className="boost-btn"
+                            onClick={buyBoost}
+                            disabled={clicks < boostCost}
+                        >
+                            <span className="btn-emoji">🚀</span>
+                            <span className="btn-text">КУПИТЬ БУСТ</span>
+                            <span className="btn-subtext">Новая фото + сила x2</span>
+                            <span className="boost-cost">{formatNumber(boostCost)} кликов</span>
+                        </button>
+                        
+                        {/* Кнопка пропуска (третья колонка) */}
+                        {boostLevel >= 3 && (
+                            <button 
+                                className="skip-btn"
+                                onClick={skipToNextPhoto}
+                                disabled={clicks < skipCost || unlockedPhotos >= birthdayPhotos.length}
+                            >
+                                <span className="btn-emoji">⏩</span>
+                                <span className="btn-text">ПРОПУСТИТЬ</span>
+                                <span className="btn-subtext">ладно, не буду мучать)</span>
+                                <span className="skip-cost">{formatNumber(skipCost)} кликов</span>
+                            </button>
+                        )}
+                    </div>
+                    
+                    {/* Контейнер для уведомлений */}
+                    <div className="notifications-container">
+                        {notifications.map(notif => (
+                            <div key={notif.id} className="notification">
+                                {notif.message}
+                            </div>
+                        ))}
+                    </div>
+                    
+                    {/* Контейнер для летающих эффектов */}
+                    <div ref={effectsContainerRef} style={{position: 'absolute', top: 0, left: 0, width: '100%', height: '100%', pointerEvents: 'none', zIndex: 1000}} />
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<App />);
+    </script>
+</body>
+</html>
